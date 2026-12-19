@@ -6,6 +6,10 @@ export const deleteCard = (cardElement) => {
   cardElement.remove();
 };
 
+export const updateLikeCount = (likeCounter, likeCount) => {
+  likeCounter.textContent = likeCount;
+}
+
 const getTemplate = () => {
   return document
     .getElementById("card-template")

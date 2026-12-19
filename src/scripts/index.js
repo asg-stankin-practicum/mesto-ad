@@ -6,9 +6,9 @@
   Из index.js не допускается что то экспортировать
 */
 
-import { createCardElement, deleteCard, likeCard } from "./components/card.js";
+import { createCardElement, deleteCard, likeCard, updateLikeCount } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
-import { enableValidation, clearValidation } from "./components/validation.js"; // Валидация
+import { enableValidation, clearValidation, disableSubmitButton } from "./components/validation.js"; // Валидация
 import {
   getUserInfo,
   getCardList,
@@ -65,7 +65,9 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
-
+  const submitButton = profileForm.querySelector('.popup__button');
+  submitButton.textContent = 'Сохранение...';
+  disableSubmitButton(submitButton);
   setUserInfo({
     name: profileTitleInput.value,
     about: profileDescriptionInput.value,
@@ -86,7 +88,9 @@ const handleProfileFormSubmit = (evt) => {
 
 const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
-
+  const submitButton = avatarForm.querySelector('.popup__button');
+  submitButton.textContent = 'Сохранение...';
+  disableSubmitButton(submitButton);
   setUserAvatar({
     avatarUrl: avatarInput.value,
   })
@@ -105,6 +109,9 @@ const handleAvatarFromSubmit = (evt) => {
 
 const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
+  const submitButton = cardForm.querySelector('.popup__button');
+  submitButton.textContent = 'Создание...';
+  disableSubmitButton(submitButton);
 
   postNewCard({
         name: cardNameInput.value,
@@ -145,8 +152,7 @@ const handleCardFormSubmit = (evt) => {
         "isLiked": !likeButton.classList.contains('card__like-button_is-active')
       })
         .then((updCardData) => {
-          let likedByUser = false;
-          updCardData.likes.forEach((like) => { if (like._id == userId) likedByUser = true; });
+          updateLikeCount(likeCounter, newCardData.likes.length);
         })
         .catch((err) => {
           console.log(err); // В случае возникновения ошибки выводим её в консоль
@@ -222,10 +228,14 @@ Promise.all([getCardList(), getUserInfo()])
 
       const likeButton = placesWrap.querySelector(
         '.places__item:last-child .card__like-button');
-      
+      const likeCounter = placesWrap.querySelector(
+          '.places__item:last-child .card__like-count');
+
       let liked = false;
       data.likes.forEach((like) => { if (like._id == userId) liked = true; });
-      if (liked) likeButton.classList.add('card__like-button_is-active');
+      if (liked) likeCard(likeButton);
+      
+      updateLikeCount(likeCounter, data.likes.length);
 
       likeButton.addEventListener("click", () => {
         changeLikeCardStatus({
@@ -233,15 +243,12 @@ Promise.all([getCardList(), getUserInfo()])
           "isLiked": !likeButton.classList.contains('card__like-button_is-active')
         })
         .then((updCardData) => {
-          let likedByUser = false;
-          updCardData.likes.forEach((like) => { if (like._id == userId) likedByUser = true; });
+          updateLikeCount(likeCounter, updCardData.likes.length);
         } )
         
-          .catch((err) => {
-            console.log(err); // В случае возникновения ошибки выводим её в консоль
-          }); 
-        
-        console.log('likeButtonClick');
+        .catch((err) => {
+          console.log(err); // В случае возникновения ошибки выводим её в консоль
+        }); 
 
       });
 
