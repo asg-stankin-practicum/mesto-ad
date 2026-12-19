@@ -1,6 +1,6 @@
 // Валидация форм
 
-var validationSettings;
+let validationSettings;
 
 // Отображает сообщение об ошибке под невалидным полем и добавляет соответствующие классы
 const showInputError = (formElement, inputElement, errorMessage) => {
