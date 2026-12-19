@@ -22,13 +22,10 @@ const hideInputError = (formElement, inputElement) => {
 
 // Проверяет валидность конкретного поля.
 const checkInputValidity = (formElement, inputElement) => {
-  console.log('checkInputValidity');
   if (!inputElement.validity.valid) {
     var errMessage = inputElement.validationMessage;
     if (inputElement.validity.patternMismatch) { errMessage = 'patternMismatch'; };
     showInputError(formElement, inputElement, errMessage);
-    console.log(inputElement.validity);
-    console.log(inputElement.validationMessage);
   } else {
     hideInputError(formElement, inputElement);
   }

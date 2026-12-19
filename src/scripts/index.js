@@ -12,7 +12,8 @@ import { enableValidation, clearValidation } from "./components/validation.js"; 
 import {
   getUserInfo,
   getCardList,
-  setUserInfo
+  setUserInfo,
+  setUserAvatar
   } from "./components/api.js";
 
 // DOM узлы
@@ -69,8 +70,8 @@ const handleProfileFormSubmit = (evt) => {
 
   .then((userData) => {
       // Код отвечающий за обновление данных на странице
-      profileTitle.textContent = profileTitleInput.value;
-      profileDescription.textContent = profileDescriptionInput.value;
+      profileTitle.textContent = userData.name;
+      profileDescription.textContent = userData.about;
       closeModalWindow(profileFormModalWindow);
   })
 
@@ -82,8 +83,21 @@ const handleProfileFormSubmit = (evt) => {
 
 const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
-  profileAvatar.style.backgroundImage = `url(${avatarInput.value})`;
-  closeModalWindow(avatarFormModalWindow);
+
+  setUserAvatar({
+    avatarUrl: avatarInput.value,
+  })
+
+  .then((userData) => {
+      // Код отвечающий за обновление данных на странице
+      profileAvatar.style.backgroundImage =  `url(${userData.avatar})`;
+      closeModalWindow(avatarFormModalWindow);
+  })
+
+  .catch((err) => {
+      console.log(err);
+  });
+
 };
 
 const handleCardFormSubmit = (evt) => {
