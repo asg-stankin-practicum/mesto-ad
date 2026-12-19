@@ -37,7 +37,7 @@
         </section>
       </main>
       <footer class="footer page__section">
-        <p class="footer__copyright">© 2025 Mesto Russia</p>
+        <p class="footer__copyright">© 2026 Mesto Russia</p>
       </footer>
 
       <div class="popup popup_type_edit">
@@ -45,6 +45,7 @@
           <button type="button" class="popup__close"></button>
           <h3 class="popup__title">Редактировать профиль</h3>
           <form class="popup__form" name="edit-profile" novalidate>
+
             <label class="popup__label">
               <input
                 type="text"
@@ -55,11 +56,12 @@
                 required
                 minlength="2"
                 maxlength="40"
-                pattern="[-a-zа-я ]*/i"
+                pattern="[\-a-zA-Zа-яА-ЯёЁ ]*"
                 data-error-message="Разрешены только латинские, кириллические буквы, знаки дефиса и пробелы"
               />
               <span class="popup__error" id="user-name-error"></span>
             </label>
+
             <label class="popup__label">
               <input
                 type="text"
@@ -73,6 +75,7 @@
               />
               <span class="popup__error" id="user-description-error"></span>
             </label>
+
             <button
               type="submit"
               class="button popup__button popup__button_disabled"
@@ -80,6 +83,7 @@
             >
               Сохранить
             </button>
+
           </form>
         </div>
       </div>
@@ -90,6 +94,7 @@
           <h3 class="popup__title">Новое место</h3>
           <form class="popup__form" name="new-place" novalidate>
             <label class="popup__label">
+
               <input
                 type="text"
                 name="place-name"
@@ -99,11 +104,12 @@
                 required
                 minlength="2"
                 maxlength="30"
-                pattern="[-a-zа-я ]*/i"
+                pattern="[\-a-zA-Zа-яА-ЯёЁ ]*"
                 data-error-message="Разрешены только латинские, кириллические буквы, знаки дефиса и пробелы"
               />
               <span class="popup__error" id="place-name-error"></span>
             </label>
+
             <label class="popup__label">
               <input
                 type="url"
@@ -115,6 +121,7 @@
               />
               <span class="popup__error" id="place-link-error"></span>
             </label>
+
             <button
               type="submit"
               class="button popup__button popup__button_disabled"
@@ -122,6 +129,7 @@
             >
               Создать
             </button>
+
           </form>
         </div>
       </div>
