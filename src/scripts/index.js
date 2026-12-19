@@ -13,7 +13,9 @@ import {
   getUserInfo,
   getCardList,
   setUserInfo,
-  setUserAvatar
+  setUserAvatar,
+  postNewCard,
+  delCard
   } from "./components/api.js";
 
 // DOM узлы
@@ -102,21 +104,36 @@ const handleAvatarFromSubmit = (evt) => {
 
 const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
-  placesWrap.prepend(
-    createCardElement(
-      {
+
+  postNewCard({
         name: cardNameInput.value,
         link: cardLinkInput.value,
-      },
-      {
-        onPreviewPicture: handlePreviewPicture,
-        onLikeIcon: likeCard,
-        onDeleteCard: deleteCard,
-      }
-    )
-  );
+  })
 
-  closeModalWindow(cardFormModalWindow);
+  .then((newCardData) => {
+      // Код отвечающий за обновление данных на странице
+      
+      placesWrap.prepend(
+        createCardElement(
+          {
+            name: cardNameInput.value,
+            link: cardLinkInput.value,
+          },
+          {
+            onPreviewPicture: handlePreviewPicture,
+            onLikeIcon: likeCard,
+            onDeleteCard: deleteCard,
+          }
+        )
+      );
+
+      closeModalWindow(avatarFormModalWindow);
+  })
+
+  .catch((err) => {
+      console.log(err);
+  });
+  
 };
 
 // EventListeners
@@ -159,8 +176,10 @@ Promise.all([getCardList(), getUserInfo()])
     profileAvatar.style.backgroundImage = `url(${userData.avatar})`;
     profileTitle.textContent = userData.name;
     profileDescription.textContent = userData.about;
+    const userId = userData._id;
 
     cards.forEach((data) => {
+
       placesWrap.append(
         createCardElement(data, {
           onPreviewPicture: handlePreviewPicture,
@@ -168,6 +187,18 @@ Promise.all([getCardList(), getUserInfo()])
           onDeleteCard: deleteCard,
         })
       );
+      const deleteButton = placesWrap.querySelector(
+          '.places__item:last-child .card__control-button_type_delete');
+      if (data.owner._id != userId)
+        deleteButton.style.display = 'none';
+      else
+      {
+        console.log(data._id);
+        deleteButton.addEventListener("click", () => {
+          delCard({ "card_id":data._id });
+        });
+      }
+
     });
 
   })
