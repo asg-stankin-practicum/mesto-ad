@@ -58,13 +58,21 @@ export const postNewCard = ({ name, link }) => {
   }).then(getResponseData);
 };
 
-export const delCard = ({ card_id }) => {
+export const delCard = ({ cardID }) => {
 
-  console.log(card_id);
-  return fetch(`${config.baseUrl}/cards/${card_id}`, {
+  console.log(cardID);
+  return fetch(`${config.baseUrl}/cards/${cardID}`, {
     method: "DELETE",
     headers: config.headers,
   }).then(getResponseData);
 
 };
+
+export const changeLikeCardStatus = ({ cardID, isLiked }) => {
+  console.log(cardID, isLiked);
+  return fetch(`${config.baseUrl}/cards/likes/${cardID}`, {
+    method: isLiked ?  "DELETE" : "PUT",
+    headers: config.headers,
+  }).then((res) => getResponseData(res));
+}; 
 

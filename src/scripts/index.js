@@ -15,7 +15,8 @@ import {
   setUserInfo,
   setUserAvatar,
   postNewCard,
-  delCard
+  delCard,
+  changeLikeCardStatus
   } from "./components/api.js";
 
 // DOM узлы
@@ -127,7 +128,31 @@ const handleCardFormSubmit = (evt) => {
         )
       );
 
-      closeModalWindow(avatarFormModalWindow);
+    closeModalWindow(avatarFormModalWindow);
+
+    const deleteButton = placesWrap.querySelector(
+      '.places__item:first-child .card__control-button_type_delete');
+    if (newCardData.owner._id != userId)
+      deleteButton.style.display = 'none';
+    else
+      deleteButton.addEventListener("click", () => { delCard({ "cardID": newCardData._id }); });
+
+    const likeButton = placesWrap.querySelector(
+      '.places__item:first-child .card__control-button_type_delete');
+    likeButton.addEventListener("click", () => {
+      changeLikeCardStatus({
+        "cardID": newCardData._id,
+        "isLiked": !likeButton.classList.contains('card__like-button_is-active')
+      })
+        .then((updCardData) => {
+          let likedByUser = false;
+          updCardData.likes.forEach((like) => { if (like._id == userId) likedByUser = true; });
+        })
+        .catch((err) => {
+          console.log(err); // В случае возникновения ошибки выводим её в консоль
+        });
+    });
+
   })
 
   .catch((err) => {
@@ -187,17 +212,38 @@ Promise.all([getCardList(), getUserInfo()])
           onDeleteCard: deleteCard,
         })
       );
+
       const deleteButton = placesWrap.querySelector(
           '.places__item:last-child .card__control-button_type_delete');
       if (data.owner._id != userId)
         deleteButton.style.display = 'none';
       else
-      {
-        console.log(data._id);
-        deleteButton.addEventListener("click", () => {
-          delCard({ "card_id":data._id });
-        });
-      }
+        deleteButton.addEventListener("click", () => { delCard({ "cardID":data._id }); });
+
+      const likeButton = placesWrap.querySelector(
+        '.places__item:last-child .card__like-button');
+      
+      let liked = false;
+      data.likes.forEach((like) => { if (like._id == userId) liked = true; });
+      if (liked) likeButton.classList.add('card__like-button_is-active');
+
+      likeButton.addEventListener("click", () => {
+        changeLikeCardStatus({
+          "cardID": data._id,
+          "isLiked": !likeButton.classList.contains('card__like-button_is-active')
+        })
+        .then((updCardData) => {
+          let likedByUser = false;
+          updCardData.likes.forEach((like) => { if (like._id == userId) likedByUser = true; });
+        } )
+        
+          .catch((err) => {
+            console.log(err); // В случае возникновения ошибки выводим её в консоль
+          }); 
+        
+        console.log('likeButtonClick');
+
+      });
 
     });
 
