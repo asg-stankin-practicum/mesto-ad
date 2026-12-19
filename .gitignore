@@ -3,3 +3,4 @@ npm run dev.bat
 /node_modules
 /dist
 npm run build.bat
+src/scripts/IGNORE_cards.js
