@@ -9,7 +9,11 @@
 import { createCardElement, deleteCard, likeCard } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
 import { enableValidation, clearValidation } from "./components/validation.js"; // Валидация
-import { getUserInfo, getCardList } from "./components/api.js";
+import {
+  getUserInfo,
+  getCardList,
+  setUserInfo
+  } from "./components/api.js";
 
 // DOM узлы
 const placesWrap = document.querySelector(".places__list");
@@ -57,9 +61,23 @@ const handlePreviewPicture = ({ name, link }) => {
 
 const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
-  profileTitle.textContent = profileTitleInput.value;
-  profileDescription.textContent = profileDescriptionInput.value;
-  closeModalWindow(profileFormModalWindow);
+
+  setUserInfo({
+    name: profileTitleInput.value,
+    about: profileDescriptionInput.value,
+  })
+
+  .then((userData) => {
+      // Код отвечающий за обновление данных на странице
+      profileTitle.textContent = profileTitleInput.value;
+      profileDescription.textContent = profileDescriptionInput.value;
+      closeModalWindow(profileFormModalWindow);
+  })
+
+  .catch((err) => {
+      console.log(err);
+  });
+
 };
 
 const handleAvatarFromSubmit = (evt) => {
