@@ -78,6 +78,7 @@ const handleProfileFormSubmit = (evt) => {
       profileTitle.textContent = userData.name;
       profileDescription.textContent = userData.about;
       closeModalWindow(profileFormModalWindow);
+      submitButton.textContent = "Сохранить";
   })
 
   .catch((err) => {
@@ -99,6 +100,7 @@ const handleAvatarFromSubmit = (evt) => {
       // Код отвечающий за обновление данных на странице
       profileAvatar.style.backgroundImage =  `url(${userData.avatar})`;
       closeModalWindow(avatarFormModalWindow);
+      submitButton.textContent = 'Сохранить';
   })
 
   .catch((err) => {
@@ -136,13 +138,10 @@ const handleCardFormSubmit = (evt) => {
       );
 
     closeModalWindow(avatarFormModalWindow);
+    submitButton.textContent = "Создать";
 
-    const deleteButton = placesWrap.querySelector(
-      '.places__item:first-child .card__control-button_type_delete');
-    if (newCardData.owner._id != userId)
-      deleteButton.style.display = 'none';
-    else
-      deleteButton.addEventListener("click", () => { delCard({ "cardID": newCardData._id }); });
+    const deleteButton = placesWrap.querySelector('.places__item:first-child .card__control-button_type_delete');
+    deleteButton.addEventListener("click", () => { delCard({ "cardID": newCardData._id }); });
 
     const likeButton = placesWrap.querySelector(
       '.places__item:first-child .card__control-button_type_delete');
