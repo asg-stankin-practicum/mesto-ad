@@ -37,6 +37,7 @@ const imageCaption = imageModalWindow.querySelector(".popup__caption");
 
 const openProfileFormButton = document.querySelector(".profile__edit-button");
 const openCardFormButton = document.querySelector(".profile__add-button");
+const openStatsButton = document.querySelector('.header__logo');
 
 const profileTitle = document.querySelector(".profile__title");
 const profileDescription = document.querySelector(".profile__description");
@@ -48,6 +49,9 @@ const avatarInput = avatarForm.querySelector(".popup__input");
 
 const cardRemoveModalWindow = document.querySelector(".popup_type_remove-card");
 const cardRemoveForm = cardRemoveModalWindow.querySelector(".popup__form");
+
+const statsModalWindow = document.querySelector('.popup_type_info');
+
 
 // Создание объекта с настройками валидации
 const validationSettings = {
@@ -195,8 +199,61 @@ const handleCardRemovalFromSubmit = (evt) => {
       submitButton.textContent = 'Да';
       submitButton.removeAttribute("disabled");
   });
-    
+};
 
+async function formulateStats() {
+  let stats;
+  await getCardList()
+  .then((cards) => {
+    let uniquePosters = [];
+    let uniqueLikers = [];
+    let likersLikes = [];
+    let totalOfLikes = 0;
+    cards.forEach((card) => {
+
+      let wasLoggedBefore = false;
+      uniquePosters.forEach((poster) => 
+        wasLoggedBefore = wasLoggedBefore || (poster._id == card.owner._id));
+      if (!wasLoggedBefore) uniquePosters.push(card.owner);
+
+      card.likes.forEach((like) => {
+        let hasLikedBefore = false;
+        let likerIndex = 0;
+        uniqueLikers.forEach((liker) => {
+          if (liker._id == like._id) {
+            hasLikedBefore = true;
+            likersLikes[likerIndex]++;
+          };
+          likerIndex++;
+        });
+
+        if (!hasLikedBefore) {
+          uniqueLikers.push(like);
+          likersLikes.push(1);
+        };
+      });
+
+      card.likeAmount = card.likes.length;
+      totalOfLikes += card.likes.length;
+
+    });
+
+    let maxLikerIndex = 0;
+    for (let i = 0; i<uniqueLikers.length; i++) {
+      if (likersLikes[i] > likersLikes[maxLikerIndex]) maxLikerIndex = i;
+    };
+
+    cards.sort((a,b) => b.likeAmount - a.likeAmount);
+
+    stats = {
+      uniquePosters: uniquePosters.length,
+      totalLikes: totalOfLikes,
+      maxLikes: likersLikes[maxLikerIndex],
+      topLiker: uniqueLikers[maxLikerIndex].name,
+      topPosts: [cards[0].name,cards[1].name,cards[2].name]
+    };
+  });
+  return stats;
 };
 
 // EventListeners
@@ -220,6 +277,14 @@ profileAvatar.addEventListener("click", () => {
 openCardFormButton.addEventListener("click", () => {
   cardForm.reset();
   openModalWindow(cardFormModalWindow);
+});
+
+openStatsButton.addEventListener("click", () => {
+  formulateStats()
+  .then((result) => {
+    console.log(result);
+    //openModalWindow(statsModalWindow);
+  });
 });
 
 //настраиваем обработчики закрытия попапов
@@ -262,10 +327,7 @@ Promise.all([getCardList(), getUserInfo()])
       if (data.owner._id != userId)
         deleteButton.style.display = 'none';
       else
-        deleteButton.addEventListener("click", () => {
-          // delCard({ "cardID": data._id });
-          handleDelition(addedCard)
-        });
+        deleteButton.addEventListener("click", () => handleDelition(addedCard));
 
       let liked = false;
       data.likes.forEach((like) => { if (like._id == userId) liked = true; });
@@ -289,7 +351,6 @@ Promise.all([getCardList(), getUserInfo()])
       });
 
     });
-
   })
 
   .catch((err) => {
