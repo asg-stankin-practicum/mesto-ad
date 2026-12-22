@@ -46,6 +46,9 @@ const avatarFormModalWindow = document.querySelector(".popup_type_edit-avatar");
 const avatarForm = avatarFormModalWindow.querySelector(".popup__form");
 const avatarInput = avatarForm.querySelector(".popup__input");
 
+const cardRemoveModalWindow = document.querySelector(".popup_type_remove-card");
+const cardRemoveForm = cardRemoveModalWindow.querySelector(".popup__form");
+
 // Создание объекта с настройками валидации
 const validationSettings = {
     formSelector: ".popup__form",
@@ -54,6 +57,13 @@ const validationSettings = {
     inactiveButtonClass: "popup__button_disabled",
     inputErrorClass: "popup__input_type_error",
     errorClass: "popup__error_visible",
+};
+
+const handleDelition = (card) => {
+  const markedCards = placesWrap.querySelectorAll('.card_marked');
+  markedCards.forEach((oldMarkedCard) => { oldMarkedCard.classList.remove('card_marked') });
+  card.classList.add('card_marked');
+  openModalWindow(cardRemoveModalWindow);
 };
 
 const handlePreviewPicture = ({ name, link }) => {
@@ -132,7 +142,7 @@ const handleCardFormSubmit = (evt) => {
           {
             onPreviewPicture: handlePreviewPicture,
             onLikeIcon: likeCard,
-            onDeleteCard: deleteCard,
+            onDeleteCard: false,
           }
         )
       );
@@ -145,7 +155,9 @@ const handleCardFormSubmit = (evt) => {
     const likeCounter = newCard.querySelector('.card__like-count');
     const likeButton = newCard.querySelector('.card__like-button');
 
-    deleteButton.addEventListener("click", () => { delCard({ "cardID": newCardData._id }); });
+    newCard.id = newCardData._id;
+
+    deleteButton.addEventListener("click", () => { handleDelition(newCard) });
     updateLikeCount(likeCounter, 0);
 
     likeButton.addEventListener("click", () => {
@@ -169,10 +181,29 @@ const handleCardFormSubmit = (evt) => {
   
 };
 
+const handleCardRemovalFromSubmit = (evt) => {
+  evt.preventDefault();
+  console.log('qwe');
+  const submitButton = cardRemoveForm.querySelector('.popup__button');
+  submitButton.textContent = 'Удаление...';
+  disableSubmitButton(submitButton);
+  const markedCard = placesWrap.querySelector('.card_marked');
+  delCard({ "cardID": markedCard.id })
+  .then(() => {
+    deleteCard(markedCard);
+      closeModalWindow(cardRemoveModalWindow);
+      submitButton.textContent = 'Да';
+      submitButton.removeAttribute("disabled");
+  });
+    
+
+};
+
 // EventListeners
 profileForm.addEventListener("submit", handleProfileFormSubmit);
 cardForm.addEventListener("submit", handleCardFormSubmit);
 avatarForm.addEventListener("submit", handleAvatarFromSubmit);
+cardRemoveForm.addEventListener("submit", handleCardRemovalFromSubmit);
 
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
@@ -217,21 +248,27 @@ Promise.all([getCardList(), getUserInfo()])
         createCardElement(data, {
           onPreviewPicture: handlePreviewPicture,
           onLikeIcon: likeCard,
-          onDeleteCard: deleteCard,
+          onDeleteCard: false,
         })
       );
 
-      const deleteButton = placesWrap.querySelector(
-          '.places__item:last-child .card__control-button_type_delete');
-      if (data.owner._id != userId)
-        deleteButton.style.display = 'none';
-      else
-        deleteButton.addEventListener("click", () => { delCard({ "cardID":data._id }); });
-
+      const addedCard = placesWrap.querySelector('.places__item:last-child');
       const likeButton = placesWrap.querySelector(
         '.places__item:last-child .card__like-button');
       const likeCounter = placesWrap.querySelector(
           '.places__item:last-child .card__like-count');
+      const deleteButton = placesWrap.querySelector(
+          '.places__item:last-child .card__control-button_type_delete');
+
+      addedCard.id = data._id;
+
+      if (data.owner._id != userId)
+        deleteButton.style.display = 'none';
+      else
+        deleteButton.addEventListener("click", () => {
+          // delCard({ "cardID": data._id });
+          handleDelition(addedCard)
+        });
 
       let liked = false;
       data.likes.forEach((like) => { if (like._id == userId) liked = true; });
