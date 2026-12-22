@@ -8,7 +8,7 @@
 
 import { createCardElement, deleteCard, likeCard, updateLikeCount } from "./components/card.js";
 import { openModalWindow, closeModalWindow, setCloseModalWindowEventListeners } from "./components/modal.js";
-import { enableValidation, clearValidation, disableSubmitButton } from "./components/validation.js"; // Валидация
+import { enableValidation, clearValidation } from "./components/validation.js"; // Валидация
 import {
   getUserInfo,
   getCardList,
@@ -69,6 +69,9 @@ const createStatPreview = ( preview ) => {
   return statPreview;
 };
 
+// Глобальная переменная для удаления карточек
+let markedCard = null;
+
 // Создание объекта с настройками валидации
 const validationSettings = {
     formSelector: ".popup__form",
@@ -79,15 +82,11 @@ const validationSettings = {
     errorClass: "popup__error_visible",
 };
 
-const handleDelition = (card) => {
-  const markedCards = placesWrap.querySelectorAll('.card_marked');
-  markedCards.forEach((oldMarkedCard) => { oldMarkedCard.classList.remove('card_marked') });
-  card.classList.add('card_marked');
-  const submitButton = cardRemoveForm.querySelector(".popup__button");
-  submitButton.textContent = 'Да';
-  submitButton.removeAttribute("disabled");
-  submitButton.classList.remove("popup__button_disabled");
-
+const openCardRemoveModalWindow = (parrentCard, cardData) => {
+  markedCard = {
+    card:parrentCard,
+    cardId:cardData._id
+  };
   openModalWindow(cardRemoveModalWindow);
 };
 
@@ -102,7 +101,10 @@ const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = profileForm.querySelector('.popup__button');
   submitButton.textContent = 'Сохранение...';
-  disableSubmitButton(submitButton, validationSettings);
+  submitButton.setAttribute("disabled", true);
+  // Проставить класс для красоты
+  submitButton.classList.add(validationSettings.inactiveButtonClass);
+
   setUserInfo({
     name: profileTitleInput.value,
     about: profileDescriptionInput.value,
@@ -117,7 +119,12 @@ const handleProfileFormSubmit = (evt) => {
 
   .catch((err) => {
       console.log(err);
-  });
+  })
+
+  .finally(() => setTimeout(() => {
+    // Востановление кнопок сделано через таймаут потому что анимация
+    submitButton.textContent = 'Сохранить';
+  }, 601));
 
 };
 
@@ -125,7 +132,9 @@ const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = avatarForm.querySelector('.popup__button');
   submitButton.textContent = 'Сохранение...';
-  disableSubmitButton(submitButton, validationSettings);
+  submitButton.setAttribute("disabled", true);
+  submitButton.classList.add(validationSettings.inactiveButtonClass);
+
   setUserAvatar({
     avatarUrl: avatarInput.value,
   })
@@ -138,7 +147,11 @@ const handleAvatarFromSubmit = (evt) => {
 
   .catch((err) => {
       console.log(err);
-  });
+  })
+
+  .finally(() => setTimeout(() => {
+    submitButton.textContent = 'Сохранить';
+  }, 601));
 
 };
 
@@ -146,7 +159,8 @@ const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = cardForm.querySelector('.popup__button');
   submitButton.textContent = 'Создание...';
-  disableSubmitButton(submitButton, validationSettings);
+  submitButton.setAttribute("disabled", true);
+  submitButton.classList.add(validationSettings.inactiveButtonClass);
 
   postNewCard({
         name: cardNameInput.value,
@@ -178,7 +192,11 @@ const handleCardFormSubmit = (evt) => {
 
   .catch((err) => {
       console.log(err);
-  });
+  })
+
+  .finally(() => setTimeout(() => {
+    submitButton.textContent = 'Создать';
+  }, 601));
   
 };
 
@@ -186,13 +204,19 @@ const handleCardRemovalFromSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = cardRemoveForm.querySelector('.popup__button');
   submitButton.textContent = 'Удаление...';
-  disableSubmitButton(submitButton, validationSettings);
-  const markedCard = placesWrap.querySelector('.card_marked');
-  removeCard({ "cardID": markedCard.id })
+  submitButton.setAttribute("disabled", true);
+  submitButton.classList.add(validationSettings.inactiveButtonClass);
+  removeCard({ "cardID": markedCard.cardId })
   .then(() => {
-    deleteCard(markedCard);
+    deleteCard(markedCard.card);
     closeModalWindow(cardRemoveModalWindow);
-  });
+  })
+  .catch((err) => console.log(err))
+  .finally(() => setTimeout(() => {
+    submitButton.textContent = 'Да';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
+  }, 601));
 };
 
 async function formulateStats() {
@@ -258,15 +282,13 @@ const applyCardLogic = (card, cardData, isFresh, userId = -1) => {
   const likeCounter = card.querySelector('.card__like-count');
   const deleteButton = card.querySelector('.card__control-button_type_delete');
 
-  card.id = cardData._id;
-
   if (isFresh)
-    deleteButton.addEventListener("click", () => handleDelition(card));
+    deleteButton.addEventListener("click", () => openCardRemoveModalWindow(card, cardData));
   else {
     if (cardData.owner._id != userId)
       deleteButton.style.display = 'none';
     else
-      deleteButton.addEventListener("click", () => handleDelition(card));
+      deleteButton.addEventListener("click", () => openCardRemoveModalWindow(card, cardData));
 
     let liked = false;
     cardData.likes.forEach((like) => { if (like._id == userId) liked = true; });
@@ -298,20 +320,17 @@ cardRemoveForm.addEventListener("submit", handleCardRemovalFromSubmit);
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
   profileDescriptionInput.value = profileDescription.textContent;
-  profileForm.querySelector(".popup__button").textContent = 'Сохранить';
   openModalWindow(profileFormModalWindow);
   clearValidation(profileFormModalWindow, validationSettings);
 });
 
 profileAvatar.addEventListener("click", () => {
   avatarForm.reset();
-  avatarForm.querySelector(".popup__button").textContent = 'Сохранить';
   openModalWindow(avatarFormModalWindow);
 });
 
 openCardFormButton.addEventListener("click", () => {
   cardForm.reset();
-  cardForm.querySelector(".popup__button").textContent = 'Создать';
   openModalWindow(cardFormModalWindow);
 });
 
@@ -330,7 +349,8 @@ openStatsButton.addEventListener("click", () => {
       statsList.append(createStatPreview(postName))
     );
     openModalWindow(statsModalWindow);
-  });
+  })
+  .catch((err) => console.log(err));
 });
 
 //настраиваем обработчики закрытия попапов

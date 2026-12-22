@@ -35,7 +35,7 @@ const hasInvalidInput = (inputList) => {
 };
 
 // Делает кнопку формы неактивной
-export const disableSubmitButton = (buttonElement, validationSettings) => {
+const disableSubmitButton = (buttonElement, validationSettings) => {
   buttonElement.classList.add(validationSettings.inactiveButtonClass);
   buttonElement.disabled = true;
 };
