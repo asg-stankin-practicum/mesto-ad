@@ -52,6 +52,22 @@ const cardRemoveForm = cardRemoveModalWindow.querySelector(".popup__form");
 
 const statsModalWindow = document.querySelector('.popup_type_info');
 
+const createStatDefinition = ( term, description ) => {
+  const statDefinition = document.getElementById("popup-info-definition-template")
+    .content.querySelector(".popup__info-item").cloneNode(true);
+  const statTerm = statDefinition.querySelector(".popup__info-term");
+  const statDescription = statDefinition.querySelector(".popup__info-description");
+  statTerm.textContent = term;
+  statDescription.textContent = description;
+  return statDefinition;
+};
+
+const createStatPreview = ( preview ) => {
+  const statPreview = document.getElementById("popup-info-user-preview-template")
+    .content.querySelector(".popup__list-item").cloneNode(true);
+  statPreview.textContent = preview;
+  return statPreview;
+};
 
 // Создание объекта с настройками валидации
 const validationSettings = {
@@ -283,7 +299,18 @@ openStatsButton.addEventListener("click", () => {
   formulateStats()
   .then((result) => {
     console.log(result);
-    //openModalWindow(statsModalWindow);
+    const statsInfo = statsModalWindow.querySelector(".popup__info");
+    const statsList = statsModalWindow.querySelector(".popup__list");
+    statsInfo.textContent = "";
+    statsList.textContent = "";
+    statsInfo.append(createStatDefinition("Всего пользователей:", result.uniquePosters));
+    statsInfo.append(createStatDefinition("Всего лайков:", result.totalLikes));
+    statsInfo.append(createStatDefinition("Максимально лайков от одного:", result.maxLikes));
+    statsInfo.append(createStatDefinition("Чемпион лайков:", result.topLiker));
+    result.topPosts.forEach((postName) => 
+      statsList.append(createStatPreview(postName))
+    );
+    openModalWindow(statsModalWindow);
   });
 });
 
