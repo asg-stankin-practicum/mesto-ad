@@ -137,21 +137,24 @@ const handleCardFormSubmit = (evt) => {
         )
       );
 
-    closeModalWindow(avatarFormModalWindow);
+    closeModalWindow(cardFormModalWindow);
     submitButton.textContent = "Создать";
 
-    const deleteButton = placesWrap.querySelector('.places__item:first-child .card__control-button_type_delete');
-    deleteButton.addEventListener("click", () => { delCard({ "cardID": newCardData._id }); });
+    const newCard = placesWrap.querySelector('.places__item:first-child');
+    const deleteButton =  newCard.querySelector('.card__control-button_type_delete');
+    const likeCounter = newCard.querySelector('.card__like-count');
+    const likeButton = newCard.querySelector('.card__like-button');
 
-    const likeButton = placesWrap.querySelector(
-      '.places__item:first-child .card__control-button_type_delete');
+    deleteButton.addEventListener("click", () => { delCard({ "cardID": newCardData._id }); });
+    updateLikeCount(likeCounter, 0);
+
     likeButton.addEventListener("click", () => {
       changeLikeCardStatus({
         "cardID": newCardData._id,
         "isLiked": !likeButton.classList.contains('card__like-button_is-active')
       })
         .then((updCardData) => {
-          updateLikeCount(likeCounter, newCardData.likes.length);
+          updateLikeCount(likeCounter, updCardData.likes.length);
         })
         .catch((err) => {
           console.log(err); // В случае возникновения ошибки выводим её в консоль

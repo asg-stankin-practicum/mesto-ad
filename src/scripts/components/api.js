@@ -24,7 +24,6 @@ export const getCardList = () => {
 }; 
 
 export const setUserInfo = ({ name, about }) => {
-  console.log(about);
   return fetch(`${config.baseUrl}/users/me`, {
     method: "PATCH",
     headers: config.headers,
@@ -36,7 +35,6 @@ export const setUserInfo = ({ name, about }) => {
 }; 
 
 export const setUserAvatar = ({ avatarUrl }) => {
-
   return fetch(`${config.baseUrl}/users/me/avatar`, {
     method: "PATCH",
     headers: config.headers,
@@ -47,7 +45,6 @@ export const setUserAvatar = ({ avatarUrl }) => {
 };
 
 export const postNewCard = ({ name, link }) => {
-
   return fetch(`${config.baseUrl}/cards`, {
     method: "POST",
     headers: config.headers,
@@ -60,7 +57,6 @@ export const postNewCard = ({ name, link }) => {
 
 export const delCard = ({ cardID }) => {
 
-  console.log(cardID);
   return fetch(`${config.baseUrl}/cards/${cardID}`, {
     method: "DELETE",
     headers: config.headers,
@@ -69,7 +65,6 @@ export const delCard = ({ cardID }) => {
 };
 
 export const changeLikeCardStatus = ({ cardID, isLiked }) => {
-  console.log(cardID, isLiked);
   return fetch(`${config.baseUrl}/cards/likes/${cardID}`, {
     method: isLiked ?  "DELETE" : "PUT",
     headers: config.headers,
