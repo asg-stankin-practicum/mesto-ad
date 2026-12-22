@@ -15,7 +15,7 @@ import {
   setUserInfo,
   setUserAvatar,
   postNewCard,
-  delCard,
+  removeCard,
   changeLikeCardStatus
   } from "./components/api.js";
 

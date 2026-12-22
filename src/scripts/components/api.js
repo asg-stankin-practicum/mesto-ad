@@ -55,7 +55,7 @@ export const postNewCard = ({ name, link }) => {
   }).then(getResponseData);
 };
 
-export const delCard = ({ cardID }) => {
+export const removeCard = ({ cardID }) => {
 
   return fetch(`${config.baseUrl}/cards/${cardID}`, {
     method: "DELETE",
