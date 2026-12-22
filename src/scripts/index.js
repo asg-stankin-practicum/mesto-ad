@@ -255,9 +255,11 @@ async function formulateStats() {
     });
 
     let maxLikerIndex = 0;
-    for (let i = 0; i<uniqueLikers.length; i++) {
-      if (likersLikes[i] > likersLikes[maxLikerIndex]) maxLikerIndex = i;
-    };
+    let i = 0;
+    likersLikes.forEach((likeAmount) => {
+      if (likeAmount > likersLikes[maxLikerIndex]) maxLikerIndex = i;
+      i++
+    });
 
     cards.sort((a,b) => b.likeAmount - a.likeAmount);
 
