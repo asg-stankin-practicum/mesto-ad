@@ -102,7 +102,7 @@ const handleProfileFormSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = profileForm.querySelector('.popup__button');
   submitButton.textContent = 'Сохранение...';
-  disableSubmitButton(submitButton);
+  disableSubmitButton(submitButton, validationSettings);
   setUserInfo({
     name: profileTitleInput.value,
     about: profileDescriptionInput.value,
@@ -125,7 +125,7 @@ const handleAvatarFromSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = avatarForm.querySelector('.popup__button');
   submitButton.textContent = 'Сохранение...';
-  disableSubmitButton(submitButton);
+  disableSubmitButton(submitButton, validationSettings);
   setUserAvatar({
     avatarUrl: avatarInput.value,
   })
@@ -146,7 +146,7 @@ const handleCardFormSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = cardForm.querySelector('.popup__button');
   submitButton.textContent = 'Создание...';
-  disableSubmitButton(submitButton);
+  disableSubmitButton(submitButton, validationSettings);
 
   postNewCard({
         name: cardNameInput.value,
@@ -186,7 +186,7 @@ const handleCardRemovalFromSubmit = (evt) => {
   evt.preventDefault();
   const submitButton = cardRemoveForm.querySelector('.popup__button');
   submitButton.textContent = 'Удаление...';
-  disableSubmitButton(submitButton);
+  disableSubmitButton(submitButton, validationSettings);
   const markedCard = placesWrap.querySelector('.card_marked');
   removeCard({ "cardID": markedCard.id })
   .then(() => {
