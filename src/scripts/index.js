@@ -253,12 +253,9 @@ Promise.all([getCardList(), getUserInfo()])
       );
 
       const addedCard = placesWrap.querySelector('.places__item:last-child');
-      const likeButton = placesWrap.querySelector(
-        '.places__item:last-child .card__like-button');
-      const likeCounter = placesWrap.querySelector(
-          '.places__item:last-child .card__like-count');
-      const deleteButton = placesWrap.querySelector(
-          '.places__item:last-child .card__control-button_type_delete');
+      const likeButton = addedCard.querySelector('.card__like-button');
+      const likeCounter = addedCard.querySelector('.card__like-count');
+      const deleteButton = addedCard.querySelector('.card__control-button_type_delete');
 
       addedCard.id = data._id;
 
