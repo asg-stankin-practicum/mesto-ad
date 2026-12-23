@@ -78,6 +78,22 @@
               <span class="popup__error" id="user-description-error"></span>
             </label>
 
+            <label class="popup__label">
+              <input
+                type="text"
+                name="user-date-of-birth"
+                id="user-date-of-birth"
+                class="popup__input popup__input_type_date-of-birth"
+                placeholder="Дата рождения"
+                required
+                minlength="10"
+                maxlength="10"
+                pattern="^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])\.(19\d\d|20[0-2]\d)$"
+                data-error-message="Формат: ДД.ММ.ГГГГ"
+              />
+              <span class="popup__error" id="user-date-of-birth-error"></span>
+            </label>
+
             <button
               type="submit"
               class="button popup__button popup__button_disabled"
