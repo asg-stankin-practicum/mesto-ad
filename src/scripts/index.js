@@ -150,11 +150,8 @@ const validationSettings = {
     errorClass: "popup__error_visible",
 };
 
-const openCardRemoveModalWindow = (parrentCard, cardData) => {
-  markedCard = {
-    card:parrentCard,
-    cardId:cardData._id
-  };
+const openCardRemoveModalWindow = (card) => {
+  markedCard = card;
   openModalWindow(cardRemoveModalWindow);
 };
 
@@ -238,22 +235,16 @@ const handleCardFormSubmit = (evt) => {
   .then((newCardData) => {
       // Код отвечающий за обновление данных на странице
       
-      placesWrap.prepend(
-        createCardElement(
-          {
-            name: cardNameInput.value,
-            link: cardLinkInput.value,
-          },
-          {
-            onPreviewPicture: handlePreviewPicture,
-            onLikeIcon: likeCard,
-            onDeleteCard: false,
-          }
-        )
-      );
+    placesWrap.prepend(
+      createCardElement(newCardData, {
+        onPreviewPicture: handlePreviewPicture,
+        onLikeIcon: handleLikeButton,
+        onDeleteCard: openCardRemoveModalWindow
+      }
+      )
+    );
 
     const newCard = placesWrap.querySelector('.places__item:first-child');
-    applyCardLogic(newCard, newCardData, true);
     closeModalWindow(cardFormModalWindow);
 
   })
@@ -274,9 +265,9 @@ const handleCardRemovalFromSubmit = (evt) => {
   submitButton.textContent = 'Удаление...';
   submitButton.setAttribute("disabled", true);
   submitButton.classList.add(validationSettings.inactiveButtonClass);
-  removeCard({ "cardID": markedCard.cardId })
+  removeCard({ "cardID": markedCard.id })
   .then(() => {
-    deleteCard(markedCard.card);
+    deleteCard(markedCard);
     closeModalWindow(cardRemoveModalWindow);
   })
   .catch((err) => console.log(err))
@@ -287,48 +278,31 @@ const handleCardRemovalFromSubmit = (evt) => {
   }, 601));
 };
 
-async function handleStats() {
-  try {
-    const result = await getCardList();
+const handleStats = () => {
+  getCardList()
+  .then((result) => {
     const stats = calculateStats(result);
     renderStats(stats);
     openModalWindow(statsModalWindow);
-  }
-  catch (err) { console.log(err); }
-}
+  })
+  .catch((err) => {
+    console.log(err);
+  });
+};
 
-// Добавляет функционал кнопкам удаления и лайка карточки
-const applyCardLogic = (card, cardData, isFresh, userId = -1) => {
-  const likeButton = card.querySelector('.card__like-button');
-  const likeCounter = card.querySelector('.card__like-count');
-  const deleteButton = card.querySelector('.card__control-button_type_delete');
-
-  if (isFresh)
-    deleteButton.addEventListener("click", () => openCardRemoveModalWindow(card, cardData));
-  else {
-    if (cardData.owner._id != userId)
-      deleteButton.style.display = 'none';
-    else
-      deleteButton.addEventListener("click", () => openCardRemoveModalWindow(card, cardData));
-
-    let liked = false;
-    cardData.likes.forEach((like) => { if (like._id == userId) liked = true; });
-    if (liked) likeCard(likeButton);
-  };
-
-  updateLikeCount(likeCounter, cardData.likes.length);
-
-  likeButton.addEventListener("click", () => {
-    changeLikeCardStatus({
-      "cardID": cardData._id,
-      "isLiked": !likeButton.classList.contains('card__like-button_is-active')
-    })
-      .then((updCardData) => {
-        updateLikeCount(likeCounter, updCardData.likes.length);
-      })
-      .catch((err) => {
-        console.log(err); // В случае возникновения ошибки выводим её в консоль
-      });
+const handleLikeButton = (cardElement) => {
+  const likeButton = cardElement.querySelector('.card__like-button');
+  const likeCounter = cardElement.querySelector('.card__like-count');
+  changeLikeCardStatus({
+    "cardID": cardElement.id,
+    "isLiked": likeButton.classList.contains('card__like-button_is-active')
+  })
+  .then((updCardData) => {
+    likeCard(likeButton);
+    updateLikeCount(likeCounter, updCardData.likes.length);
+  })
+  .catch((err) => {
+    console.log(err);
   });
 };
 
@@ -382,16 +356,16 @@ Promise.all([getCardList(), getUserInfo()])
       placesWrap.append(
         createCardElement(data, {
           onPreviewPicture: handlePreviewPicture,
-          onLikeIcon: likeCard,
-          onDeleteCard: false,
+          onLikeIcon: handleLikeButton,
+          onDeleteCard: openCardRemoveModalWindow,
+          hideDeleteButton: (userId != data.owner._id),
+          userId: userId
         })
       );
       const addedCard = placesWrap.querySelector('.places__item:last-child');
-      applyCardLogic(addedCard, data, false, userId);
     });
   })
 
   .catch((err) => {
     console.log(err); // В случае возникновения ошибки выводим её в консоль
   }); 
-
