@@ -38,7 +38,11 @@ export const createCardElement = (
     if (onLikeIcon == likeCard)
       likeButton.addEventListener("click", () => onLikeIcon(likeButton));
     else
-      likeButton.addEventListener("click", () => onLikeIcon(cardElement));
+      likeButton.addEventListener("click", () => onLikeIcon(cardElement, {
+        button: likeButton,
+        counter: likeCounter,
+        isLiked: likeButton.classList.contains('card__like-button_is-active')
+      }));
   }
 
   if (!hideDeleteButton && onDeleteCard) {

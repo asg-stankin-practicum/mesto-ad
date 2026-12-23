@@ -199,6 +199,8 @@ const handleProfileFormSubmit = (evt) => {
   .finally(() => setTimeout(() => {
     // Востановление кнопок сделано через таймаут потому что анимация
     submitButton.textContent = 'Сохранить';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
   }, 601));
 
 };
@@ -226,6 +228,8 @@ const handleAvatarFromSubmit = (evt) => {
 
   .finally(() => setTimeout(() => {
     submitButton.textContent = 'Сохранить';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
   }, 601));
 
 };
@@ -262,6 +266,8 @@ const handleCardFormSubmit = (evt) => {
 
   .finally(() => setTimeout(() => {
     submitButton.textContent = 'Создать';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
   }, 601));
   
 };
@@ -297,16 +303,15 @@ const handleStats = () => {
   });
 };
 
-const handleLikeButton = (cardElement) => {
-  const likeButton = cardElement.querySelector('.card__like-button');
-  const likeCounter = cardElement.querySelector('.card__like-count');
+const handleLikeButton = (cardElement, {button, counter, isLiked}) => {
   changeLikeCardStatus({
     "cardID": cardElement.id,
-    "isLiked": likeButton.classList.contains('card__like-button_is-active')
+    "isLiked": isLiked
   })
   .then((updCardData) => {
-    likeCard(likeButton);
-    updateLikeCount(likeCounter, updCardData.likes.length);
+    console.log(button);
+    likeCard(button);
+    updateLikeCount(counter, updCardData.likes.length);
   })
   .catch((err) => {
     console.log(err);
@@ -322,17 +327,19 @@ cardRemoveForm.addEventListener("submit", handleCardRemovalFromSubmit);
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
   profileDescriptionInput.value = profileDescription.textContent;
-  openModalWindow(profileFormModalWindow);
   clearValidation(profileFormModalWindow, validationSettings);
+  openModalWindow(profileFormModalWindow);
 });
 
 profileAvatar.addEventListener("click", () => {
   avatarForm.reset();
+  clearValidation(profileFormModalWindow, validationSettings);
   openModalWindow(avatarFormModalWindow);
 });
 
 openCardFormButton.addEventListener("click", () => {
   cardForm.reset();
+  clearValidation(profileFormModalWindow, validationSettings);
   openModalWindow(cardFormModalWindow);
 });
 
