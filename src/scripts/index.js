@@ -189,6 +189,8 @@ const handleProfileFormSubmit = (evt) => {
   .finally(() => setTimeout(() => {
     // Востановление кнопок сделано через таймаут потому что анимация
     submitButton.textContent = 'Сохранить';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
   }, 601));
 
 };
@@ -216,6 +218,8 @@ const handleAvatarFromSubmit = (evt) => {
 
   .finally(() => setTimeout(() => {
     submitButton.textContent = 'Сохранить';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
   }, 601));
 
 };
@@ -252,6 +256,8 @@ const handleCardFormSubmit = (evt) => {
 
   .finally(() => setTimeout(() => {
     submitButton.textContent = 'Создать';
+    submitButton.removeAttribute("disabled");
+    submitButton.classList.remove(validationSettings.inactiveButtonClass);
   }, 601));
   
 };
@@ -311,17 +317,19 @@ cardRemoveForm.addEventListener("submit", handleCardRemovalFromSubmit);
 openProfileFormButton.addEventListener("click", () => {
   profileTitleInput.value = profileTitle.textContent;
   profileDescriptionInput.value = profileDescription.textContent;
-  openModalWindow(profileFormModalWindow);
   clearValidation(profileFormModalWindow, validationSettings);
+  openModalWindow(profileFormModalWindow);
 });
 
 profileAvatar.addEventListener("click", () => {
   avatarForm.reset();
+  clearValidation(profileFormModalWindow, validationSettings);
   openModalWindow(avatarFormModalWindow);
 });
 
 openCardFormButton.addEventListener("click", () => {
   cardForm.reset();
+  clearValidation(profileFormModalWindow, validationSettings);
   openModalWindow(cardFormModalWindow);
 });
 
