@@ -243,10 +243,7 @@ const handleCardFormSubmit = (evt) => {
       }
       )
     );
-
-    const newCard = placesWrap.querySelector('.places__item:first-child');
     closeModalWindow(cardFormModalWindow);
-
   })
 
   .catch((err) => {
@@ -362,7 +359,6 @@ Promise.all([getCardList(), getUserInfo()])
           userId: userId
         })
       );
-      const addedCard = placesWrap.querySelector('.places__item:last-child');
     });
   })
 

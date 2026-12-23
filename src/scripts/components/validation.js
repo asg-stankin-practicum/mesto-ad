@@ -23,7 +23,7 @@ const checkInputValidity = (formElement, inputElement, validationSettings) => {
   if (!inputElement.validity.valid) {
     var errMessage = inputElement.validationMessage;
     if (inputElement.validity.patternMismatch) { errMessage = 'patternMismatch'; };
-    showInputError(formElement, inputElement, errMessage), validationSettings;
+    showInputError(formElement, inputElement, errMessage, validationSettings);
   } else {
     hideInputError(formElement, inputElement, validationSettings);
   }
