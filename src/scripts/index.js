@@ -299,7 +299,6 @@ const handleLikeButton = (cardElement, {button, counter, isLiked}) => {
     "isLiked": isLiked
   })
   .then((updCardData) => {
-    console.log(button);
     likeCard(button);
     updateLikeCount(counter, updCardData.likes.length);
   })
