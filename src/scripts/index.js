@@ -69,6 +69,74 @@ const createStatPreview = ( preview ) => {
   return statPreview;
 };
 
+const calculateStats = (data) => {
+  let uniquePosters = [];
+  let uniqueLikers = [];
+  let likersLikes = [];
+  let totalOfLikes = 0;
+  data.forEach((card) => {
+
+    let wasLoggedBefore = false;
+    uniquePosters.forEach((poster) =>
+      wasLoggedBefore = wasLoggedBefore || (poster._id == card.owner._id));
+    if (!wasLoggedBefore) uniquePosters.push(card.owner);
+
+    card.likes.forEach((like) => {
+      let hasLikedBefore = false;
+      let likerIndex = 0;
+      uniqueLikers.forEach((liker) => {
+        if (liker._id == like._id) {
+          hasLikedBefore = true;
+          likersLikes[likerIndex]++;
+        };
+        likerIndex++;
+      });
+
+      if (!hasLikedBefore) {
+        uniqueLikers.push(like);
+        likersLikes.push(1);
+      };
+    });
+
+    card.likeAmount = card.likes.length;
+    totalOfLikes += card.likes.length;
+
+  });
+
+  let maxLikerIndex = 0;
+  let i = 0;
+  likersLikes.forEach((likeAmount) => {
+    if (likeAmount > likersLikes[maxLikerIndex]) maxLikerIndex = i;
+    i++
+  });
+
+  data.sort((a, b) => b.likeAmount - a.likeAmount);
+  data = data.slice(0,3);
+  let topPostsNames = [];
+  data.forEach((topCard) => {topPostsNames.push(topCard.name)});
+
+  const stats = {
+    uniquePosters: uniquePosters.length,
+    totalLikes: totalOfLikes,
+    maxLikes: likersLikes[maxLikerIndex],
+    topLiker: uniqueLikers[maxLikerIndex].name,
+    topPosts: topPostsNames
+  };
+  return stats;
+};
+
+const renderStats = (stats) => {
+  const statsInfo = statsModalWindow.querySelector(".popup__info");
+  const statsList = statsModalWindow.querySelector(".popup__list");
+  statsInfo.textContent = "";
+  statsList.textContent = "";
+  statsInfo.append(createStatDefinition("Всего пользователей:", stats.uniquePosters));
+  statsInfo.append(createStatDefinition("Всего лайков:", stats.totalLikes));
+  statsInfo.append(createStatDefinition("Максимально лайков от одного:", stats.maxLikes));
+  statsInfo.append(createStatDefinition("Чемпион лайков:", stats.topLiker));
+  stats.topPosts.forEach((postName) => statsList.append(createStatPreview(postName)));
+}; 
+
 // Глобальная переменная для удаления карточек
 let markedCard = null;
 
@@ -219,62 +287,15 @@ const handleCardRemovalFromSubmit = (evt) => {
   }, 601));
 };
 
-async function formulateStats() {
-  let stats;
-  await getCardList()
-  .then((cards) => {
-    let uniquePosters = [];
-    let uniqueLikers = [];
-    let likersLikes = [];
-    let totalOfLikes = 0;
-    cards.forEach((card) => {
-
-      let wasLoggedBefore = false;
-      uniquePosters.forEach((poster) => 
-        wasLoggedBefore = wasLoggedBefore || (poster._id == card.owner._id));
-      if (!wasLoggedBefore) uniquePosters.push(card.owner);
-
-      card.likes.forEach((like) => {
-        let hasLikedBefore = false;
-        let likerIndex = 0;
-        uniqueLikers.forEach((liker) => {
-          if (liker._id == like._id) {
-            hasLikedBefore = true;
-            likersLikes[likerIndex]++;
-          };
-          likerIndex++;
-        });
-
-        if (!hasLikedBefore) {
-          uniqueLikers.push(like);
-          likersLikes.push(1);
-        };
-      });
-
-      card.likeAmount = card.likes.length;
-      totalOfLikes += card.likes.length;
-
-    });
-
-    let maxLikerIndex = 0;
-    let i = 0;
-    likersLikes.forEach((likeAmount) => {
-      if (likeAmount > likersLikes[maxLikerIndex]) maxLikerIndex = i;
-      i++
-    });
-
-    cards.sort((a,b) => b.likeAmount - a.likeAmount);
-
-    stats = {
-      uniquePosters: uniquePosters.length,
-      totalLikes: totalOfLikes,
-      maxLikes: likersLikes[maxLikerIndex],
-      topLiker: uniqueLikers[maxLikerIndex].name,
-      topPosts: [cards[0].name,cards[1].name,cards[2].name]
-    };
-  });
-  return stats;
-};
+async function handleStats() {
+  try {
+    const result = await getCardList();
+    const stats = calculateStats(result);
+    renderStats(stats);
+    openModalWindow(statsModalWindow);
+  }
+  catch (err) { console.log(err); }
+}
 
 // Добавляет функционал кнопкам удаления и лайка карточки
 const applyCardLogic = (card, cardData, isFresh, userId = -1) => {
@@ -334,24 +355,7 @@ openCardFormButton.addEventListener("click", () => {
   openModalWindow(cardFormModalWindow);
 });
 
-openStatsButton.addEventListener("click", () => {
-  formulateStats()
-  .then((result) => {
-    const statsInfo = statsModalWindow.querySelector(".popup__info");
-    const statsList = statsModalWindow.querySelector(".popup__list");
-    statsInfo.textContent = "";
-    statsList.textContent = "";
-    statsInfo.append(createStatDefinition("Всего пользователей:", result.uniquePosters));
-    statsInfo.append(createStatDefinition("Всего лайков:", result.totalLikes));
-    statsInfo.append(createStatDefinition("Максимально лайков от одного:", result.maxLikes));
-    statsInfo.append(createStatDefinition("Чемпион лайков:", result.topLiker));
-    result.topPosts.forEach((postName) => 
-      statsList.append(createStatPreview(postName))
-    );
-    openModalWindow(statsModalWindow);
-  })
-  .catch((err) => console.log(err));
-});
+openStatsButton.addEventListener("click", handleStats);
 
 //настраиваем обработчики закрытия попапов
 const allPopups = document.querySelectorAll(".popup");
