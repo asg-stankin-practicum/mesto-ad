@@ -287,16 +287,15 @@ const handleStats = () => {
   });
 };
 
-const handleLikeButton = (cardElement) => {
-  const likeButton = cardElement.querySelector('.card__like-button');
-  const likeCounter = cardElement.querySelector('.card__like-count');
+const handleLikeButton = (cardElement, {button, counter, isLiked}) => {
   changeLikeCardStatus({
     "cardID": cardElement.id,
-    "isLiked": likeButton.classList.contains('card__like-button_is-active')
+    "isLiked": isLiked
   })
   .then((updCardData) => {
-    likeCard(likeButton);
-    updateLikeCount(likeCounter, updCardData.likes.length);
+    console.log(button);
+    likeCard(button);
+    updateLikeCount(counter, updCardData.likes.length);
   })
   .catch((err) => {
     console.log(err);
